@@ -1,0 +1,206 @@
+
+
+<mujoco model="cw_jz_2">
+
+
+    <!-- 编译器配置  角度单位：弧    网格文件搜索路径      -->
+    <compiler        angle="radian" meshdir="../meshes/"  />
+    <!-- 仿真资源容量配置 最大关节数限制 最大接触对数限制-->
+    <size               njmax="500" nconmax="100" />
+    
+
+
+    <!-- 全局仿真参数配置 仿真时间步长        每个步内执行的迭代次数  约束求解算法    重力加速度-->
+    <option            timestep='0.001'  iterations='50'      solver='PGS'  gravity='0 0 -9.81'>
+    <!-- 功能开关标志 启用接触检测       启用能量守恒计算   启用重力模拟-->
+    <flag           contact="enable" energy="enable" gravity="enable"/>
+
+    </option>
+
+    
+
+    <!-- 视觉效果全局配置 -->
+    <visual>
+        <quality shadowsize='4096'/>  <!-- 阴影质量设置 阴影贴图分辨率（4096x4096像素） -->
+        <map znear='0.05'/>           <!-- 摄像机渲染范围 近裁剪平面距离 -->
+    </visual>
+
+
+
+
+
+    <!-- 资源定义容器 -->
+    <asset>
+        <!--    纹理类型：天空盒  使用内置渐变生成器    纹理宽度     纹理高度       渐变起始颜色（蓝灰色） 渐变结束颜色（纯黑）  -->
+        <texture type='skybox' builtin='gradient' width='128' height='128' rgb1='0.4 0.6 0.8' rgb2='0.4 0.6 0.8'/>
+        <!--     2D平面纹理 棋盘格纹理名称  内置棋盘格图案      叠加十字标记   棋盘格浅色块颜色 深蓝灰  棋盘格深色块颜色 炭灰色  十字标记标记颜色          纹理（宽）   纹理（高） -->
+        <texture type="2d" name="plane" builtin="checker" mark="cross" rgb1="0.2 0.3 0.4"   rgb2="0.1 0.15 0.2"   markrgb="0.8 0.8 0.8"  width="512" height="512" />
+        <!--     材质名称       反射率0无反射        关联的2D纹理名称  纹理平铺次数（X/Y轴各1次  禁用UV坐标缩放（保持纹理比例）  -->
+        <material name='plane' reflectance='0.' texture='plane' texrepeat='1 1'        texuniform='true'/>
+        <!-- 碰撞体材质名称           RGBA颜色 -->
+        <material name='collision' rgba='0.1 0.5 0.9 0'/> <!--collision rgba 无颜色-->
+    
+        <mesh name="base_link" file="base_link.STL" />
+        <mesh name="left_hip_pitch_link" file="left_hip_pitch_link.STL" />
+        <mesh name="left_hip_roll_link" file="left_hip_roll_link.STL" />
+        <mesh name="left_kenn_link" file="left_kenn_link.STL" />
+        <mesh name="left_jz_link" file="left_jz_link.STL" />
+
+        <mesh name="right_hip_pitch_link" file="right_hip_pitch_link.STL" />
+        <mesh name="right_hip_roll_link" file="right_hip_roll_link.STL" />
+        <mesh name="right_kenn_link" file="right_kenn_link.STL" />
+        <mesh name="right_jz_link" file="right_jz_link.STL" />
+    </asset>
+    
+
+    <!-- 世界环境容器 -->
+    <worldbody>
+
+
+        <!-- 地面几何体：全局位置       平面尺寸        无限平面      名为'plane'的材质  不参与碰撞检测 允许与所有类型物体碰撞 接触维度：支持3维 -->
+        <geom name='wp' pos='0 0 0' size='0 0 0.1' type='plane' material='plane' contype="0"  conaffinity="15" condim='3' />
+
+        <!--   光源模式：指向质心  光源位置     光源方向（向下照射） -->
+        <light  mode='trackcom' pos='0 0 5' dir='0 0 -1' />
+        <!--   环境光方向性光源        光源位置    光源方向下照射  漫反射颜色              镜面反射颜色（禁用高光） -->
+        <light directional='true' pos='0 0 10' dir='0 0 -1' diffuse='1. 1. 1.' specular='0. 0. 0.'  />
+    
+
+        <!-- 身体部件名称     位置（z=0.962米 -->
+        <body name="base_link" pos="0. 0. 0.75">
+             <!-- 惯性参数  质心局部坐标                           旋转四元数     质量（kg）      对角惯量矩阵 urdf里的 xx zz yy -->
+            <inertial     pos="8.2E-06 -0.0001035 -0.1232866" quat="1 0 0 0" mass="2.7366" diaginertia="0.0367672 0.0054713 0.0337468"/> 
+            <!-- 自由关节名称      关节类型：自由关节（6自由度） 不限制运动范围   -->
+            <joint name="base_link" type="free"              limited="false" />
+            <!-- 基础底座 使用网格模型渲染 参与碰撞检测   不与其他物体发生碰撞 分组标识    浅灰色                           引用名为'base_link'的网格模型-->
+            <geom        type="mesh"   contype="1"  conaffinity="0"   group="1" rgba="0.75294 0.75294 0.75294 1" mesh="base_link" />
+
+
+            <!-- IMU传感器安装点 -->
+            <site name="imu" pos="0 0 0"/>
+
+            <body name="left_hip_pitch_link" pos="0 0.041522 -0.2577">
+                <inertial pos="-0.0007204 0.0465491 4.01e-05" quat="0.705695 0.70851 0.00079909 0.00247883" mass="0.418943" diaginertia="0.000360004 0.0002344 0.000208896" />
+                <joint name="left_hip_pitch_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-1 0.5" />
+                <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="left_hip_pitch_link" />
+                <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="left_hip_pitch_link" />
+                <body name="left_hip_roll_link" pos="0.018 0.049001 0">
+                    <inertial pos="-0.0137983 0.0253674 -0.175339" quat="0.684999 0.0933166 -0.0555782 0.720402" mass="0.558551" diaginertia="0.00210202 0.00199374 0.000272536" />
+                    <joint name="left_hip_roll_joint" pos="0 0 0" axis="-1 0 0" limited="true" range="-0.8 0.3" />
+                    <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="left_hip_roll_link" />
+                    <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="left_hip_roll_link" />
+                    <body name="left_kenn_link" pos="-0.014999 0.014 -0.20516">
+                        <inertial pos="-0.0009682 -0.0296971 -0.0313458" quat="0.725402 0.0432967 -0.0278794 0.686396" mass="0.600071" diaginertia="0.00330387 0.00320413 0.000321003" />
+                        <joint name="left_kenn_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-1.8 0.1" />
+                        <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="left_kenn_link" />
+                        <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="left_kenn_link" />
+                        <body name="left_jz_link" pos="0 -0.013501 -0.245">
+                            <inertial pos="-0.0037591 4.06e-05 -0.0236473" quat="-0.00871771 0.717931 -0.00941901 0.695995" mass="0.119622" diaginertia="0.000198173 0.000194398 2.08292e-05" />
+                            <joint name="left_jz_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-1 0.4" />
+                            <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="left_jz_link" />
+                            <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="left_jz_link"  />
+                        </body>
+                    </body>
+                </body>
+            </body>
+            
+            <body name="right_hip_pitch_link" pos="0 -0.041478 -0.2577">
+                <inertial pos="-0.0007204 -0.0465491 -4.01e-05" quat="0.705695 0.70851 -0.00079909 -0.00247883" mass="0.418943" diaginertia="0.000360004 0.0002344 0.000208896" />
+                <joint name="right_hip_pitch_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-0.5 1" />
+                <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="right_hip_pitch_link" />
+                <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="right_hip_pitch_link" />
+                <body name="right_hip_roll_link" pos="0.018 -0.049001 0">
+                    <inertial pos="-0.0137981 -0.0253674 -0.17534" quat="0.720416 -0.0555813 0.0933142 0.684985" mass="0.558551" diaginertia="0.00210202 0.00199384 0.000272537" />
+                    <joint name="right_hip_roll_joint" pos="0 0 0" axis="-1 0 0" limited="true" range="-0.3 0.8" />
+                    <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="right_hip_roll_link" />
+                    <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="right_hip_roll_link" />
+                    <body name="right_kenn_link" pos="-0.014999 -0.012499 -0.20516">
+                        <inertial pos="-0.0008066 0.0281961 -0.0311636" quat="0.6928 -0.029195 0.0420178 0.719312" mass="0.600071" diaginertia="0.0032897 0.00319562 0.000316081" />
+                        <joint name="right_kenn_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-0.1 1.8" />
+                        <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="right_kenn_link" />
+                        <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="right_kenn_link" />
+                        <body name="right_jz_link" pos="0 0.012 -0.245">
+                            <inertial pos="-0.0037591 4.06e-05 -0.0236473" quat="-0.00871771 0.717931 -0.00941901 0.695995" mass="0.119622" diaginertia="0.000198173 0.000194398 2.08292e-05" />
+                            <joint name="right_jz_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-0.4 1" />
+                            <geom type="mesh" contype="1" conaffinity="0" group="1" rgba="0.75294 0.75294 0.75294 1" mesh="right_jz_link" />
+                            <geom type="mesh" rgba="0.75294 0.75294 0.75294 1" mesh="right_jz_link"  />
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+
+    </worldbody>
+
+
+
+
+    <!-- 执行器配置（关节电机参数） -->
+    <actuator>
+        <!--   电机名称     关联的关节名称                   齿轮比 无减速 控制信号范围               启用控制信号限制-->
+        <motor name="lhpj" joint="left_hip_pitch_joint"   gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/> 
+        <motor name="lhrj" joint="left_hip_roll_joint"    gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/>
+        <motor name="lkj"  joint="left_kenn_joint"        gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/>
+        <motor name="ljj"  joint="left_jz_joint"          gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/>
+
+        <motor name="rhpj" joint="right_hip_pitch_joint"  gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/> 
+        <motor name="rhrj" joint="right_hip_roll_joint"   gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/>
+        <motor name="rkj"  joint="right_kenn_joint"       gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/>
+        <motor name="rjj"  joint="right_jz_joint"         gear="1.00" ctrlrange="-300.0 300.0" ctrllimited="true"/>
+
+    </actuator>
+
+
+
+    <!-- 传感器配置 -->
+    <sensor>
+
+        <!--      位置传感器名称  关联的关节名称                  无测量噪声 -->
+        <jointpos name="lhpjp" joint="left_hip_pitch_joint"  noise="0.0"/> 
+        <jointpos name="lhrjp" joint="left_hip_roll_joint"   noise="0.0"/>
+        <jointpos name="lkjp"  joint="left_kenn_joint"       noise="0.0"/>
+        <jointpos name="ljjp"  joint="left_jz_joint"         noise="0.0"/>
+
+        <jointpos name="rhpjp" joint="right_hip_pitch_joint" noise="0.0"/> 
+        <jointpos name="rhrjp" joint="right_hip_roll_joint"  noise="0.0"/>
+        <jointpos name="rkjp"  joint="right_kenn_joint"      noise="0.0"/>
+        <jointpos name="rjjp"  joint="right_jz_joint"        noise="0.0"/>
+
+
+        <!--      速度传感器名称  关联的关节名称                  无测量噪声 -->
+        <jointvel name="lhpjv" joint="left_hip_pitch_joint"  noise="0.0"/> 
+        <jointvel name="lhrjv" joint="left_hip_roll_joint"   noise="0.0"/>
+        <jointvel name="lkjv"  joint="left_kenn_joint"       noise="0.0"/>
+        <jointvel name="ljjv"  joint="left_jz_joint"         noise="0.0"/>
+
+        <jointvel name="rhpjv" joint="right_hip_pitch_joint" noise="0.0"/> 
+        <jointvel name="rhrjv" joint="right_hip_roll_joint"  noise="0.0"/>
+        <jointvel name="rkjv"  joint="right_kenn_joint"      noise="0.0"/>
+        <jointvel name="rjjv"  joint="right_jz_joint"        noise="0.0"/>
+
+
+        <!--    扭矩电流传感器名称    关联的执行器名称  测量噪声标准差 -->
+        <actuatorfrc name="lhpji"  actuator="lhpj" noise="0.0"/> <!-- Leg Left -->
+        <actuatorfrc name="lhrji"  actuator="lhrj" noise="0.0"/>
+        <actuatorfrc name="lkji"   actuator="lkj"  noise="0.0"/>
+        <actuatorfrc name="ljji"   actuator="ljj"  noise="0.0"/>
+
+        <actuatorfrc name="rhpji" actuator="rhpj" noise="0.0"/> <!-- Leg Right -->
+        <actuatorfrc name="rhrji" actuator="rhrj" noise="0.0"/>
+        <actuatorfrc name="rkji"  actuator="rkj"  noise="0.0"/>
+        <actuatorfrc name="rjji"  actuator="rjj"  noise="0.0"/>
+    
+
+        <!-- IMU陀螺仪（匹配真实硬件参数） 安装在imu站点   噪声       截止频率（Hz），用于低通滤波 -->
+        <gyro          name="gyro"    site='imu' noise='0.005' cutoff='34.9'/>
+        <!-- IMU加速度计                          噪声           截止频率（Hz） -->
+        <accelerometer name="acc"     site='imu' noise='0.005' cutoff='157'/>
+        <!-- 帧四元数传感器              测量站点对象     四元数噪声     关联的站点名称 -->
+        <framequat     name='bq'      objtype='site' noise='0.001' objname='imu'/>
+    </sensor>
+
+
+</mujoco>
+
+
+

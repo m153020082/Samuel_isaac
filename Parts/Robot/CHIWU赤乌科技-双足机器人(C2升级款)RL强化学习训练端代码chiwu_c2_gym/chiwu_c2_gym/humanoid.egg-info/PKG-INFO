@@ -1,0 +1,16 @@
+Metadata-Version: 2.1
+Name: humanoid
+Version: 1.0.0
+License: BSD-3-Clause
+License-File: LICENSE
+Requires-Dist: isaacgym
+Requires-Dist: wandb
+Requires-Dist: DateTime
+Requires-Dist: tensorboard
+Requires-Dist: tqdm
+Requires-Dist: numpy==1.23.5
+Requires-Dist: opencv-python
+Requires-Dist: mujoco==2.3.6
+Requires-Dist: mujoco-python-viewer
+Requires-Dist: matplotlib
+Requires-Dist: pynput
